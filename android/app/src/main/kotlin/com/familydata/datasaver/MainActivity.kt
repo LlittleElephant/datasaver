@@ -1,12 +1,15 @@
 package com.familydata.datasaver
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import android.telephony.SubscriptionManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -37,6 +40,7 @@ class MainActivity : FlutterFragmentActivity() {
                         )
                         result.success(null)
                     }
+                    "getSims" -> result.success(getSims())
                     else -> result.notImplemented()
                 }
             }
@@ -55,5 +59,26 @@ class MainActivity : FlutterFragmentActivity() {
             )
         }
         return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun getSims(): List<Map<String, Any?>> {
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE)
+            != PackageManager.PERMISSION_GRANTED
+        ) return emptyList()
+        return try {
+            val sm = getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE)
+                as SubscriptionManager
+            val list = sm.activeSubscriptionInfoList ?: return emptyList()
+            list.map {
+                mapOf(
+                    "slot" to it.simSlotIndex,
+                    "subId" to it.subscriptionId,
+                    "carrier" to it.carrierName?.toString(),
+                    "name" to it.displayName?.toString()
+                )
+            }
+        } catch (e: SecurityException) {
+            emptyList()
+        }
     }
 }
