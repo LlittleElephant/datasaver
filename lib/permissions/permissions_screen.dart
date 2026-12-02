@@ -18,6 +18,8 @@ const _items = [
       'Lets the app show big warnings on top of other apps.'),
   _Item(AppPermission.sms, Icons.sms_outlined, 'Read SMS (recommended)',
       'Detects your MTN / Airtel data purchase messages automatically.'),
+  _Item(AppPermission.phone, Icons.sim_card_outlined, 'SIM info (recommended)',
+      'Shows which SIM each bundle belongs to.'),
   _Item(AppPermission.notifications, Icons.notifications_outlined,
       'Notifications', 'Shows usage warnings and bundle updates.'),
   _Item(AppPermission.battery, Icons.battery_charging_full,
