@@ -24,6 +24,10 @@ jobs:
           cp -r /tmp/src/android/. android/
           rm -f android/app/src/main/res/values-night/styles.xml test/widget_test.dart
           flutter pub add local_auth:^2.3.0 sqflite path permission_handler
+      - name: Raise compileSdk to 37
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/' android/app/build.gradle.kts
+          grep -n "compileSdk" android/app/build.gradle.kts
       - name: Build APK
         run: flutter build apk --release
       - uses: actions/upload-artifact@v4
